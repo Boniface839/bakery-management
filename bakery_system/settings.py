@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     'inventory',
     'sales',
     'customers',
+    'reports',
     # Third party apps
     'crispy_forms',
     'crispy_bootstrap5',

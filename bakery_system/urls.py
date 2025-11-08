@@ -14,5 +14,6 @@ urlpatterns = [
     path('products/product/<int:product_id>/review/', add_review, name='add_review'),
     path('sales/', include('sales.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
-    path('accounts/register/', register, name='register'),  # Direct view, no include
+    path('accounts/register/', register, name='register'),
+    path('reports/', include('reports.urls')),  # ← ADD THIS LINE
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

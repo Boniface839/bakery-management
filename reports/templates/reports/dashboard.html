@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard - Sweet Delights Bakery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .stat-card {
+            border-left: 4px solid #FF6B35;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .alert-card {
+            border-left: 4px solid #dc3545;
+        }
+        .positive-card {
+            border-left: 4px solid #28a745;
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #FF6B35, #FF8E53);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🍞 Sweet Delights Bakery</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Store Front</a>
+                <a class="nav-link" href="/admin/">Admin</a>
+                <a class="nav-link active" href="/reports/">Reports</a>
+                {% if user.is_authenticated %}
+                <span class="nav-link">Welcome, {{ user.username }}!</span>
+                <a class="nav-link" href="/accounts/logout/">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header py-4 mb-4">
+        <div class="container">
+            <h1><i class="fas fa-chart-line"></i> Business Dashboard</h1>
+            <p class="mb-0">Real-time analytics and business insights</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Quick Stats Row -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted">TOTAL ORDERS</h6>
+                                <h3 class="text-primary">{{ total_orders }}</h3>
+                            </div>
+                            <div class="text-primary">
+                                <i class="fas fa-shopping-cart fa-2x"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">All time orders</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted">TOTAL REVENUE</h6>
+                                <h3 class="text-success">${{ total_revenue }}</h3>
+                            </div>
+                            <div class="text-success">
+                                <i class="fas fa-dollar-sign fa-2x"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">All time revenue</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted">TODAY'S ORDERS</h6>
+                                <h3 class="text-info">{{ today_orders }}</h3>
+                            </div>
+                            <div class="text-info">
+                                <i class="fas fa-calendar-day fa-2x"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">Orders on {{ today }}</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted">TOTAL CUSTOMERS</h6>
+                                <h3 class="text-warning">{{ total_customers }}</h3>
+                            </div>
+                            <div class="text-warning">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                        </div>
+                        <small class="text-muted">Registered customers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts and Recent Activity -->
+        <div class="row">
+            <!-- Inventory Alerts -->
+            <div class="col-md-6 mb-4">
+                <div class="card alert-card h-100">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-exclamation-triangle text-danger"></i>
+                            Inventory Alerts
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if low_stock_items or out_of_stock_items %}
+                            {% if out_of_stock_items %}
+                            <div class="alert alert-danger">
+                                <h6>Out of Stock ({{ out_of_stock_items.count }})</h6>
+                                <ul class="mb-0">
+                                    {% for item in out_of_stock_items %}
+                                    <li>{{ item.product.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            
+                            {% if low_stock_items %}
+                            <div class="alert alert-warning">
+                                <h6>Low Stock ({{ low_stock_items.count }})</h6>
+                                <ul class="mb-0">
+                                    {% for item in low_stock_items %}
+                                    <li>{{ item.product.name }} - {{ item.quantity }} left</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                All inventory items are well stocked!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-clock text-info"></i>
+                            Recent Orders
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                    <tr>
+                                        <td>#{{ order.id }}</td>
+                                        <td>{{ order.customer_name }}</td>
+                                        <td>${{ order.total_amount }}</td>
+                                        <td>{{ order.order_date|date:"M d" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No recent orders</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-trophy text-warning"></i>
+                            Top Selling Products
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if top_products %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Units Sold</th>
+                                        <th>Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in top_products %}
+                                    <tr>
+                                        <td>{{ product.product__name }}</td>
+                                        <td>{{ product.total_sold }}</td>
+                                        <td>${{ product.total_revenue }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No sales data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Cards -->
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <a href="/reports/sales/" class="card text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-bar fa-2x text-primary mb-2"></i>
+                        <h6>Sales Reports</h6>
+                        <small class="text-muted">Detailed sales analytics</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="/reports/inventory/" class="card text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="fas fa-boxes fa-2x text-success mb-2"></i>
+                        <h6>Inventory Report</h6>
+                        <small class="text-muted">Stock levels & value</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="/reports/customers/" class="card text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x text-info mb-2"></i>
+                        <h6>Customer Insights</h6>
+                        <small class="text-muted">Customer analytics</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="/admin/" class="card text-decoration-none">
+                    <div class="card-body text-center">
+                        <i class="fas fa-cog fa-2x text-secondary mb-2"></i>
+                        <h6>Admin Panel</h6>
+                        <small class="text-muted">System management</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Insights - Sweet Delights Bakery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .report-header {
+            background: linear-gradient(135deg, #17a2b8, #6f42c1);
+            color: white;
+        }
+        .stat-card {
+            border-left: 4px solid #17a2b8;
+        }
+        .customer-table tr:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🍞 Sweet Delights Bakery</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Store Front</a>
+                <a class="nav-link" href="/admin/">Admin</a>
+                <a class="nav-link" href="/reports/">Dashboard</a>
+                <a class="nav-link active" href="/reports/customers/">Customer Insights</a>
+                {% if user.is_authenticated %}
+                <span class="nav-link">Welcome, {{ user.username }}!</span>
+                <a class="nav-link" href="/accounts/logout/">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Report Header -->
+    <div class="report-header py-4 mb-4">
+        <div class="container">
+            <h1><i class="fas fa-users"></i> Customer Insights & Analytics</h1>
+            <p class="mb-0">Understand your customers and their buying patterns</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Customer Summary -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-friends fa-2x text-info mb-2"></i>
+                        <h3>{{ total_customers }}</h3>
+                        <p class="text-muted mb-0">Total Customers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-shopping-cart fa-2x text-info mb-2"></i>
+                        <h3>{{ total_orders }}</h3>
+                        <p class="text-muted mb-0">Total Orders</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calculator fa-2x text-info mb-2"></i>
+                        <h3>${{ avg_order_value|floatformat:2 }}</h3>
+                        <p class="text-muted mb-0">Avg Order Value</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Order History -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history"></i>
+                            Customer Order History
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if customer_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-striped customer-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer Name</th>
+                                        <th>Phone</th>
+                                        <th>Total Orders</th>
+                                        <th>Total Spent</th>
+                                        <th>First Order</th>
+                                        <th>Last Order</th>
+                                        <th>Customer Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for customer in customer_orders %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ customer.customer_name }}</strong>
+                                        </td>
+                                        <td>{{ customer.customer_phone|default:"N/A" }}</td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ customer.order_count }}</span>
+                                        </td>
+                                        <td>
+                                            <strong>${{ customer.total_spent|default:0 }}</strong>
+                                        </td>
+                                        <td>
+                                            <small>{{ customer.first_order|date:"M d, Y" }}</small>
+                                        </td>
+                                        <td>
+                                            <small>{{ customer.last_order|date:"M d, Y" }}</small>
+                                        </td>
+                                        <td>
+                                            {% if customer.order_count > 3 %}
+                                            <span class="badge bg-success">VIP</span>
+                                            {% elif customer.order_count > 1 %}
+                                            <span class="badge bg-warning">Regular</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">New</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No customer order data available yet.</p>
+                            <p class="text-muted">Customer insights will appear here as orders are placed.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Insights Summary -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-pie"></i>
+                            Customer Segmentation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="border rounded p-3">
+                                    <h4 class="text-primary">
+                                        {% with customer_orders|length as total_customers %}
+                                        {{ total_customers }}
+                                        {% endwith %}
+                                    </h4>
+                                    <small class="text-muted">Total Analyzed</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border rounded p-3">
+                                    <h4 class="text-success">
+                                        {% with customer_orders|dictsortreversed:"order_count" as sorted_customers %}
+                                        {% for customer in sorted_customers %}
+                                            {% if customer.order_count > 1 %}
+                                                {{ forloop.counter }}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% endwith %}
+                                    </h4>
+                                    <small class="text-muted">Repeat Customers</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border rounded p-3">
+                                    <h4 class="text-warning">
+                                        {% with customer_orders|dictsortreversed:"total_spent" as sorted_customers %}
+                                        {% if sorted_customers.0 %}
+                                        ${{ sorted_customers.0.total_spent }}
+                                        {% else %}
+                                        $0
+                                        {% endif %}
+                                        {% endwith %}
+                                    </h4>
+                                    <small class="text-muted">Top Spender</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-lightbulb"></i>
+                            Business Insights
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Customer Insights</h6>
+                            <ul class="mb-0">
+                                <li>Track customer lifetime value</li>
+                                <li>Identify repeat customers</li>
+                                <li>Monitor customer retention</li>
+                                <li>Understand buying patterns</li>
+                            </ul>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="/reports/" class="btn btn-outline-primary">
+                                <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+                            </a>
+                            <a href="/reports/sales/" class="btn btn-outline-info">
+                                <i class="fas fa-chart-bar"></i> Sales Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
