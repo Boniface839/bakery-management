@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #FF6B35; color: white; padding: 20px; text-align: center; }
+        .content { background: #f9f9f9; padding: 20px; }
+        .footer { background: #333; color: white; padding: 10px; text-align: center; }
+        .order-details { background: white; padding: 15px; margin: 10px 0; border-left: 4px solid #FF6B35; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍞 Sweet Delights Bakery</h1>
+            <h2>Order Confirmation</h2>
+        </div>
+        
+        <div class="content">
+            <p>Hello <strong>{{ customer_name }}</strong>,</p>
+            <p>Thank you for your order! We're excited to start preparing your bakery items.</p>
+            
+            <div class="order-details">
+                <h3>Order #{{ order_id }}</h3>
+                <p><strong>Order Date:</strong> {{ order_date }}</p>
+                <p><strong>Total Amount:</strong> ${{ total_amount }}</p>
+                <p><strong>Payment Method:</strong> {{ payment_method }}</p>
+            </div>
+            
+            <h4>Order Items:</h4>
+            <ul>
+                {% for item in order_items %}
+                <li>{{ item.quantity }} x {{ item.product_name }} - ${{ item.total_price }}</li>
+                {% endfor %}
+            </ul>
+            
+            <p><strong>Estimated Preparation Time:</strong> 30-45 minutes</p>
+            <p>We'll notify you when your order is ready for pickup.</p>
+            
+            <p>Thank you for choosing Sweet Delights Bakery!</p>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2025 Sweet Delights Bakery. All rights reserved.</p>
+            <p>Contact: bakery@example.com | Phone: (555) 123-BAKE</p>
+        </div>
+    </div>
+</body>
+</html>

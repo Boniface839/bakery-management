@@ -24,4 +24,30 @@ class Product(models.Model):
         return self.name
     
     class Meta:
-        ordering = ['name']
+            ordering = ['name']
+            # Add this at the VERY BOTTOM of products/models.py
+
+class Review(models.Model):
+    RATING_CHOICES = [
+        (1, '★☆☆☆☆'),
+        (2, '★★☆☆☆'),
+        (3, '★★★☆☆'),
+        (4, '★★★★☆'),
+        (5, '★★★★★'),
+    ]
+    
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
+    rating = models.IntegerField(choices=RATING_CHOICES)
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved = models.BooleanField(default=False)
+    
+    def __str__(self):
+        return f"Review by {self.user.username} for {self.product.name}"
+    
+    def get_star_rating(self):
+        return '★' * self.rating + '☆' * (5 - self.rating)
+    
+    class Meta:
+        ordering = ['-created_at']

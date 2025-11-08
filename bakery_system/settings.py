@@ -108,3 +108,13 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 # Authentication URLs
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For development - prints emails to console
+EMAIL_HOST = 'smtp.gmail.com'  # You can change this later
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'your-email@gmail.com'  # Set this later for production
+EMAIL_HOST_PASSWORD = 'your-app-password'  # Set this later for production
+DEFAULT_FROM_EMAIL = 'Sweet Delights Bakery <noreply@example.com>'
+
+# For now, we'll use console backend to test without real email setup

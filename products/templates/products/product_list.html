@@ -26,28 +26,26 @@
             top: 10px;
             right: 10px;
         }
-        .category-nav {
-            margin: 20px 0;
-        }
     </style>
 </head>
 <body>
+    <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/">🍞 Sweet Delights Bakery</a>
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/products/">Products</a>
-            <a class="nav-link" href="/sales/cart/">Cart 🛒</a>
-            {% if user.is_authenticated %}
-            <span class="nav-link">Welcome, {{ user.username }}!</span>
-            <a class="nav-link" href="/accounts/logout/">Logout</a>
-            {% else %}
-            <a class="nav-link" href="/accounts/login/">Login</a>
-            <a class="nav-link" href="/accounts/register/">Register</a>
-            {% endif %}
+        <div class="container">
+            <a class="navbar-brand" href="/">🍞 Sweet Delights Bakery</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/products/">Products</a>
+                <a class="nav-link" href="/sales/cart/">Cart 🛒</a>
+                {% if user.is_authenticated %}
+                <span class="nav-link">Welcome, {{ user.username }}!</span>
+                <a class="nav-link" href="/accounts/logout/">Logout</a>
+                {% else %}
+                <a class="nav-link" href="/accounts/login/">Login</a>
+                <a class="nav-link" href="/accounts/register/">Register</a>
+                {% endif %}
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
     <!-- Hero Section -->
     <section class="hero-section">
@@ -57,17 +55,86 @@
         </div>
     </section>
 
+    <!-- Search and Sort Box -->
+    <div class="container mt-4 mb-4">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="row align-items-end">
+                    <!-- Sort Dropdown - LEFT SIDE -->
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Sort by:</strong></label>
+                        <form method="GET" action="/products/" id="sortForm">
+                            <select class="form-select" name="sort" id="sort" onchange="document.getElementById('sortForm').submit()">
+                                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name A-Z</option>
+                                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                            </select>
+                            {% if request.GET.q %}
+                            <input type="hidden" name="q" value="{{ request.GET.q }}">
+                            {% endif %}
+                        </form>
+                    </div>
+                    
+                    <!-- Search Box - RIGHT SIDE -->
+                    <div class="col-md-9">
+                        <label class="form-label"><strong>Search products:</strong></label>
+                        <form method="GET" action="/products/">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="q" placeholder="Search by name, description, or category..." value="{{ request.GET.q }}">
+                                <button class="btn btn-primary" type="submit">Search</button>
+                                {% if request.GET.q %}
+                                <a href="/products/" class="btn btn-outline-secondary">Clear</a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Results Info -->
+    <div class="container">
+        {% if query or sort_by != 'name' %}
+        <div class="alert alert-info">
+            {% if query %}
+            Search results for: "<strong>{{ query }}</strong>"
+            {% endif %}
+            {% if sort_by != 'name' %}
+            {% if query %} - {% endif %}
+            Sorted by: <strong>
+                {% if sort_by == 'price_low' %}Price: Low to High
+                {% elif sort_by == 'price_high' %}Price: High to Low
+                {% elif sort_by == 'newest' %}Newest First
+                {% else %}Name A-Z{% endif %}
+            </strong>
+            {% endif %}
+            {% if products.count == 0 %}
+            - No products found
+            {% else %}
+            - Found {{ products.count }} product(s)
+            {% endif %}
+            
+            {% if query or sort_by != 'name' %}
+            <a href="/products/" class="btn btn-sm btn-outline-secondary float-end">Clear All</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
     <!-- Categories Navigation -->
-    <div class="container category-nav">
+    <div class="container mb-4">
         <div class="row">
             <div class="col-12">
-                <h4>Categories:</h4>
+                <h5>Filter by Category:</h5>
                 <div class="btn-group" role="group">
-                    <a href="/products/" class="btn btn-outline-primary">
+                    <a href="/products/" class="btn btn-outline-primary {% if not current_category %}active{% endif %}">
                         All Products
                     </a>
                     {% for category in categories %}
-                    <a href="/products/category/{{ category.id }}/" class="btn btn-outline-primary">
+                    <a href="/products/category/{{ category.id }}/?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}{% endif %}" 
+                       class="btn btn-outline-primary {% if current_category and current_category.id == category.id %}active{% endif %}">
                         {{ category.name }}
                     </a>
                     {% endfor %}
@@ -87,11 +154,14 @@
             {% for product in products %}
             <div class="col-lg-4 col-md-6">
                 <div class="card product-card">
-                    {% if product.image %}
-                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
-                    {% else %}
-                    <img src="https://via.placeholder.com/300x200/FFEBCD/000000?text=No+Image" class="card-img-top" alt="No image">
-                    {% endif %}
+                    <!-- Clickable Image -->
+                    <a href="/products/product/{{ product.id }}/" style="text-decoration: none; color: inherit;">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x200/FFEBCD/000000?text=No+Image" class="card-img-top" alt="No image">
+                        {% endif %}
+                    </a>
                     
                     <!-- Stock Status Badge -->
                     {% if product.in_stock %}
@@ -101,7 +171,27 @@
                     {% endif %}
 
                     <div class="card-body">
-                        <h5 class="card-title">{{ product.name }}</h5>
+                        <!-- Clickable Product Name -->
+                        <a href="/products/product/{{ product.id }}/" style="text-decoration: none; color: inherit;">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                        </a>
+
+                        <!-- Rating Display -->
+                        <div class="mb-2">
+                            {% if product.review_count > 0 %}
+                            <span class="text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= product.average_rating %}★
+                                    {% else %}☆
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <small class="text-muted">({{ product.review_count }})</small>
+                            {% else %}
+                            <small class="text-muted">No reviews yet</small>
+                            {% endif %}
+                        </div>
+
                         <p class="card-text">{{ product.description|truncatewords:20 }}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <strong class="text-primary">${{ product.price }}</strong>

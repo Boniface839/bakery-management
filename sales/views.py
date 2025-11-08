@@ -1,8 +1,12 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
-from products.models import Product
-from .models import Cart, CartItem
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 import json
+from products.models import Product
+from inventory.models import Inventory
+from .models import Cart, CartItem, Order, OrderItem
+from .email_utils import send_order_confirmation_email, send_low_stock_alert
 
 def get_or_create_cart(request):
     if not request.session.session_key:
@@ -63,8 +67,6 @@ def remove_from_cart(request, item_id):
     cart_item = get_object_or_404(CartItem, id=item_id)
     cart_item.delete()
     return redirect('view_cart')
-from .models import Order, OrderItem
-from inventory.models import Inventory
 
 def checkout(request):
     cart = get_or_create_cart(request)
@@ -101,6 +103,9 @@ def checkout(request):
                 inventory.save()
             except Inventory.DoesNotExist:
                 pass
+        
+        # Send order confirmation email
+        send_order_confirmation_email(order, cart_items)
         
         # Clear the cart
         cart.items.all().delete()
